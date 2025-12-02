@@ -1,0 +1,1856 @@
+<html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduSphere - Classroom Management</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --dark-brown: #2a1e14;
+            --medium-brown: #4a3728;
+            --light-brown: #8b7355;
+            --accent-brown: #c4a77d;
+            --gold: #d4af37;
+            --black: #121212;
+            --white: #ffffff;
+            --text-color: #f5f5f5;
+            --title-color: #e6d5b8;
+            --card-bg: rgba(42, 30, 20, 0.8);
+            --sidebar-bg: rgba(42, 30, 20, 0.95);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--black) 0%, var(--dark-brown) 100%);
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            color: var(--text-color);
+            line-height: 1.6;
+            background-attachment: fixed;
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--dark-brown);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--light-brown);
+            border-radius: 4px;
+        }
+        
+        /* Navbar Styling */
+        .navbar {
+            background: linear-gradient(135deg, var(--dark-brown) 0%, var(--medium-brown) 100%) !important;
+            border-bottom: 2px solid var(--gold);
+            padding: 12px 0;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(10px);
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.8rem;
+            color: var(--text-color) !important;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .navbar-brand span {
+            color: var(--gold);
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+        }
+        
+        .nav-link {
+            font-weight: 500;
+            padding: 8px 16px !important;
+            border-radius: 6px;
+            margin: 0 4px;
+            transition: all 0.3s ease;
+            color: var(--text-color) !important;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .nav-link:before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--gold);
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover:before, .nav-link.active:before {
+            width: 100%;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            transform: translateY(-2px);
+        }
+        
+        .navbar-toggler {
+            border: 1px solid var(--light-brown);
+        }
+        
+        .navbar-toggler-icon {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28139, 115, 85, 1%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+        }
+        
+        /* Main Content */
+        .main-container {
+            padding: 30px 0;
+        }
+        
+        /* Sidebar Styling */
+        .sidebar {
+            background: var(--sidebar-bg);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(139, 115, 85, 0.3);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .sidebar-header {
+            border-bottom: 1px solid rgba(139, 115, 85, 0.3);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .sidebar-header:after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background: var(--gold);
+            border-radius: 3px;
+        }
+        
+        .class-item {
+            transition: all 0.3s ease;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            border-left: 4px solid transparent;
+            background: rgba(58, 44, 30, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .class-item:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: all 0.5s ease;
+        }
+        
+        .class-item:hover:before {
+            left: 100%;
+        }
+        
+        .class-item:hover {
+            background: rgba(139, 115, 85, 0.2);
+            transform: translateX(8px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .class-item.active {
+            background: rgba(139, 115, 85, 0.3);
+            border-left: 4px solid var(--gold);
+            transform: translateX(8px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .class-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-color);
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .math { background: linear-gradient(135deg, #8b7355, #6b5640); }
+        .science { background: linear-gradient(135deg, #4a3728, #352618); }
+        .english { background: linear-gradient(135deg, #c4a77d, #a9927d); }
+        .history { background: linear-gradient(135deg, #5d4a36, #3e2e1f); }
+        
+        /* Card Styling */
+        .card {
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transition: all 0.4s ease;
+            margin-bottom: 25px;
+            overflow: hidden;
+            background: var(--card-bg);
+            border: 1px solid rgba(139, 115, 85, 0.2);
+            backdrop-filter: blur(10px);
+        }
+        
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, rgba(74, 55, 40, 0.8) 0%, rgba(58, 44, 30, 0.8) 100%);
+            border-bottom: 1px solid rgba(139, 115, 85, 0.3);
+            padding: 20px 25px;
+            font-weight: 600;
+            color: var(--title-color) !important;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card-header:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: var(--gold);
+        }
+        
+        .stats-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+            height: 100%;
+            border: 1px solid rgba(139, 115, 85, 0.2);
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+        
+        .stats-card:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+        }
+        
+        .stats-card.assignments:before { background: linear-gradient(90deg, #8b7355, #c4a77d); }
+        .stats-card.discussions:before { background: linear-gradient(90deg, #4a3728, #6b5640); }
+        .stats-card.grades:before { background: linear-gradient(90deg, #c4a77d, #d4af37); }
+        .stats-card.events:before { background: linear-gradient(90deg, #5d4a36, #8b7355); }
+        
+        .stats-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+        }
+        
+        /* Assignment Styling */
+        .assignment-item {
+            border-bottom: 1px solid rgba(139, 115, 85, 0.2);
+            padding: 20px 0;
+            transition: all 0.3s ease;
+            border-radius: 12px;
+            margin: 0 10px;
+            position: relative;
+        }
+        
+        .assignment-item:last-child {
+            border-bottom: none;
+        }
+        
+        .assignment-item:hover {
+            background: rgba(139, 115, 85, 0.1);
+            padding-left: 15px;
+            padding-right: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .assignment-due {
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 15px;
+            background: rgba(139, 115, 85, 0.3);
+            color: var(--text-color);
+            border: 1px solid rgba(139, 115, 85, 0.5);
+            font-size: 0.8rem;
+        }
+        
+        /* Small buttons */
+        .btn-sm-custom {
+            padding: 4px 12px;
+            font-size: 0.8rem;
+            border-radius: 15px;
+        }
+        
+        /* File Sharing */
+        .file-item {
+            text-align: center;
+            padding: 20px 15px;
+            border-radius: 12px;
+            background: rgba(74, 55, 40, 0.5);
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            height: 100%;
+            border: 1px solid rgba(139, 115, 85, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .file-item:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(139, 115, 85, 0.1) 0%, transparent 100%);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+        
+        .file-item:hover:before {
+            opacity: 1;
+        }
+        
+        .file-item:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        .file-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: var(--light-brown);
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Video Meeting */
+        .video-container {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 25px;
+            color: var(--text-color);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(139, 115, 85, 0.2);
+            backdrop-filter: blur(10px);
+        }
+        
+        .video-placeholder {
+            background: rgba(58, 44, 30, 0.7);
+            height: 300px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(139, 115, 85, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .video-placeholder:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent 30%, rgba(212, 175, 55, 0.1) 50%, transparent 70%);
+            animation: shimmer 3s infinite linear;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .btn-control {
+            border-radius: 50px;
+            padding: 10px 20px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-control:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: all 0.5s ease;
+        }
+        
+        .btn-control:hover:before {
+            left: 100%;
+        }
+        
+        .btn-control:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Discussion Forum */
+        .forum-post {
+            background: rgba(74, 55, 40, 0.5);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .forum-post:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, transparent 30%, rgba(212, 175, 55, 0.05) 100%);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+        
+        .forum-post:hover:before {
+            opacity: 1;
+        }
+        
+        .forum-post:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            border-left: 4px solid var(--gold);
+        }
+        
+        .author-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--light-brown), var(--accent-brown));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-color);
+            font-weight: bold;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Progress Bars */
+        .grade-progress {
+            height: 10px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            border-radius: 10px;
+            background: linear-gradient(90deg, var(--light-brown), var(--accent-brown));
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .progress-bar:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite linear;
+        }
+        
+        /* Notification Badge */
+        .notification-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: linear-gradient(135deg, var(--light-brown), var(--accent-brown));
+            color: var(--text-color);
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            z-index: 10;
+        }
+        
+        /* Footer */
+        footer {
+            background: linear-gradient(135deg, var(--dark-brown) 0%, var(--medium-brown) 100%);
+            color: var(--text-color);
+            margin-top: 60px;
+            padding: 50px 0 25px;
+            border-top: 2px solid var(--gold);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        footer:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" opacity="0.05"><path fill="%23ffffff" d="M20,20 L80,20 L80,80 L20,80 Z M30,30 L70,30 L70,70 L30,70 Z"/></svg>');
+            background-size: 50px 50px;
+        }
+        
+        .footer-heading {
+            color: var(--title-color) !important;
+            font-weight: 700;
+            margin-bottom: 20px;
+            position: relative;
+            padding-bottom: 10px;
+        }
+        
+        .footer-heading:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 40px;
+            height: 3px;
+            background: var(--title-color);
+            border-radius: 3px;
+        }
+        
+        /* Button Styling */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--light-brown), var(--accent-brown));
+            border: none;
+            border-radius: 50px;
+            padding: 10px 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            color: var(--text-color);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-primary:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: all 0.5s ease;
+        }
+        
+        .btn-primary:hover:before {
+            left: 100%;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--accent-brown), var(--light-brown));
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(139, 115, 85, 0.4);
+            color: var(--text-color);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, var(--medium-brown), #4a3a28);
+            border: none;
+            border-radius: 50px;
+            padding: 10px 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            color: var(--text-color);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-success:hover {
+            background: linear-gradient(135deg, #4a3a28, var(--medium-brown));
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(93, 74, 54, 0.4);
+            color: var(--text-color);
+        }
+        
+        .btn-outline-primary {
+            border: 2px solid var(--light-brown);
+            color: var(--light-brown);
+            border-radius: 50px;
+            padding: 8px 20px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            background: transparent;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-outline-primary:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(139, 115, 85, 0.2), transparent);
+            transition: all 0.5s ease;
+        }
+        
+        .btn-outline-primary:hover:before {
+            left: 100%;
+        }
+        
+        .btn-outline-primary:hover {
+            background: var(--light-brown);
+            color: var(--text-color);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(139, 115, 85, 0.3);
+        }
+        
+        /* Event Items */
+        .event-item {
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(139, 115, 85, 0.2);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .event-item:last-child {
+            border-bottom: none;
+        }
+        
+        .event-item:hover {
+            background: rgba(139, 115, 85, 0.1);
+            padding-left: 10px;
+            border-radius: 8px;
+        }
+        
+        .event-date {
+            font-weight: bold;
+            color: var(--gold);
+            background: rgba(139, 115, 85, 0.2);
+            padding: 5px 10px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-bottom: 5px;
+            border: 1px solid rgba(139, 115, 85, 0.3);
+        }
+        
+        /* Quick Actions */
+        .quick-actions .btn {
+            margin-bottom: 10px;
+            border-radius: 10px;
+            padding: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            width: 100%;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .quick-actions .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Calendar Styling - Single line at bottom */
+        .calendar-bottom {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 15px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(139, 115, 85, 0.2);
+            backdrop-filter: blur(10px);
+            margin-top: 20px;
+        }
+        
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 3px;
+        }
+        
+        .calendar-day {
+            text-align: center;
+            padding: 8px 2px;
+            border-radius: 6px;
+            font-weight: 500;
+            background: rgba(74, 55, 40, 0.5);
+            color: var(--text-color);
+            min-height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+            font-size: 0.85rem;
+        }
+        
+        .calendar-day:hover {
+            background: rgba(139, 115, 85, 0.2);
+            border: 1px solid rgba(139, 115, 85, 0.3);
+        }
+        
+        .calendar-day.header {
+            font-weight: 600;
+            color: var(--title-color) !important;
+            background: rgba(139, 115, 85, 0.2);
+            font-size: 0.8rem;
+        }
+        
+        .calendar-day.active {
+            background: var(--light-brown);
+            color: var(--text-color);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+        
+        .calendar-day.event {
+            background: rgba(139, 115, 85, 0.3);
+            color: var(--text-color);
+            position: relative;
+        }
+        
+        .calendar-day.event:after {
+            content: '';
+            position: absolute;
+            bottom: 3px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 4px;
+            background: var(--gold);
+            border-radius: 50%;
+        }
+        
+        /* To-do List */
+        .todo-list {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(139, 115, 85, 0.2);
+            backdrop-filter: blur(10px);
+        }
+        
+        .todo-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(139, 115, 85, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .todo-item:last-child {
+            border-bottom: none;
+        }
+        
+        .todo-item:hover {
+            background: rgba(139, 115, 85, 0.1);
+            padding-left: 10px;
+            padding-right: 10px;
+            border-radius: 8px;
+        }
+        
+        .todo-check {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid var(--light-brown);
+            margin-right: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .todo-check.checked {
+            background: var(--light-brown);
+            color: var(--text-color);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* Grade Distribution */
+        .grade-distribution {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(139, 115, 85, 0.2);
+            backdrop-filter: blur(10px);
+        }
+        
+        .grade-bar {
+            height: 30px;
+            margin-bottom: 10px;
+            border-radius: 15px;
+            background: rgba(74, 55, 40, 0.5);
+            overflow: hidden;
+            position: relative;
+            border: 1px solid rgba(139, 115, 85, 0.2);
+        }
+        
+        .grade-fill {
+            height: 100%;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 15px;
+            color: var(--text-color);
+            font-weight: 600;
+            min-width: 40px;
+            background: linear-gradient(90deg, var(--light-brown), var(--accent-brown));
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .grade-fill:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            animation: shimmer 2s infinite linear;
+        }
+        
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+            .sidebar {
+                margin-bottom: 30px;
+            }
+            
+            .stats-card {
+                margin-bottom: 20px;
+            }
+            
+            .assignment-item .btn {
+                margin-top: 10px;
+                width: 100%;
+            }
+            
+            .navbar-collapse {
+                background: var(--dark-brown);
+                padding: 15px;
+                border-radius: 10px;
+                margin-top: 10px;
+                border: 1px solid var(--light-brown);
+                backdrop-filter: blur(10px);
+            }
+            
+            .calendar-grid {
+                grid-template-columns: repeat(7, 1fr);
+                gap: 2px;
+            }
+            
+            .calendar-day {
+                padding: 6px 1px;
+                font-size: 0.75rem;
+                min-height: 30px;
+            }
+            
+            .video-placeholder {
+                height: 200px;
+            }
+            
+            .file-item {
+                margin-bottom: 15px;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .main-container {
+                padding: 15px 0;
+            }
+            
+            .card-body {
+                padding: 15px;
+            }
+            
+            .stats-card {
+                padding: 20px;
+            }
+            
+            .btn-control {
+                padding: 8px 15px;
+                font-size: 0.9rem;
+            }
+            
+            .calendar-day {
+                padding: 5px 1px;
+                font-size: 0.7rem;
+                min-height: 28px;
+            }
+            
+            .assignment-item .col-md-3 {
+                margin-top: 10px;
+                text-align: left !important;
+            }
+            
+            .assignment-item .col-md-3.text-end {
+                text-align: left !important;
+            }
+        }
+        
+        /* Animation */
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(139, 115, 85, 0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(139, 115, 85, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(139, 115, 85, 0); }
+        }
+        
+        .animate-fadeIn {
+            animation: fadeIn 0.8s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Text color classes for all elements */
+        .text-light, .text-white, .text-muted, h1, h2, h3, h4, h5, h6, p, span, div, small, .card-title, .fw-bold, .fw-medium, .author-name, .post-content, .file-name, .event-name, .class-name, .class-teacher {
+            color: var(--text-color) !important;
+        }
+        
+        /* Title styling */
+        h1, h2, h3, h4, h5, h6, .card-header, .sidebar-header h5, .calendar-header h5, .footer-heading {
+            color: var(--title-color) !important;
+        }
+        
+        /* Ensure all titles are light brown */
+        .stats-card .card-title, .card-header h5, .sidebar-header h5, .calendar-header h5, .footer-heading {
+            color: var(--title-color) !important;
+        }
+        
+        /* Background pattern */
+        .bg-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(139, 115, 85, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(196, 167, 125, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 50% 50%, rgba(212, 175, 55, 0.03) 0%, transparent 30%);
+            z-index: -1;
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Pattern -->
+    <div class="bg-pattern"></div>
+    
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-graduation-cap me-2"></i>Edu<span>Sphere</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#dashboard"><i class="fas fa-home me-1"></i> Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#my-classes"><i class="fas fa-book me-1"></i> Classes</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#recent-assignments"><i class="fas fa-tasks me-1"></i> Assignments</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#discussion-forum"><i class="fas fa-comments me-1"></i> Discussions</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#calendar-section"><i class="fas fa-calendar-alt me-1"></i> Calendar</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                            <div class="position-relative me-3">
+                                <i class="fas fa-bell fa-lg"></i>
+                                <span class="notification-badge">3</span>
+                            </div>
+                            <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; background: linear-gradient(135deg, var(--light-brown), var(--accent-brown));">
+                                <span class="fw-bold">JS</span>
+                            </div>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="#profile-section"><i class="fas fa-user me-2"></i>Profile</a></li>
+                            <li><a class="dropdown-item" href="#settings-section"><i class="fas fa-cog me-2"></i>Settings</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-container">
+        <div class="container">
+            <div class="row">
+                <!-- Sidebar -->
+                <div class="col-lg-3 mb-4">
+                    <div class="sidebar" id="my-classes">
+                        <div class="sidebar-header">
+                            <h5 class="fw-bold"><i class="fas fa-layer-group me-2"></i>My Classes</h5>
+                        </div>
+                        <div class="class-list">
+                            <div class="class-item d-flex align-items-center">
+                                <div class="class-icon math me-3">M</div>
+                                <div>
+                                    <div class="fw-bold">Mathematics 101</div>
+                                    <small class="text-muted">Prof. Johnson</small>
+                                </div>
+                            </div>
+                            <div class="class-item d-flex align-items-center">
+                                <div class="class-icon science me-3">S</div>
+                                <div>
+                                    <div class="fw-bold">Science &amp; Technology</div>
+                                    <small class="text-muted">Dr. Williams</small>
+                                </div>
+                            </div>
+                            <div class="class-item d-flex align-items-center active">
+                                <div class="class-icon english me-3">E</div>
+                                <div>
+                                    <div class="fw-bold">English Literature</div>
+                                    <small class="text-muted">Ms. Davis</small>
+                                </div>
+                            </div>
+                            <div class="class-item d-flex align-items-center">
+                                <div class="class-icon history me-3">H</div>
+                                <div>
+                                    <div class="fw-bold">World History</div>
+                                    <small class="text-muted">Mr. Thompson</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="sidebar-header mt-4">
+                            <h5 class="fw-bold"><i class="fas fa-calendar-day me-2"></i>Upcoming Events</h5>
+                        </div>
+                        <div class="event-item">
+                            <div class="event-date">Oct 15</div>
+                            <div class="event-name fw-medium">Math Quiz - Chapter 5</div>
+                        </div>
+                        <div class="event-item">
+                            <div class="event-date">Oct 18</div>
+                            <div class="event-name fw-medium">Science Project Submission</div>
+                        </div>
+                        <div class="event-item">
+                            <div class="event-date">Oct 22</div>
+                            <div class="event-name fw-medium">History Essay Deadline</div>
+                        </div>
+                        
+                        <div class="sidebar-header mt-4">
+                            <h5 class="fw-bold"><i class="fas fa-bolt me-2"></i>Quick Actions</h5>
+                        </div>
+                        <div class="quick-actions">
+                            <button class="btn btn-primary" id="newAssignmentBtn"><i class="fas fa-plus me-1"></i> New Assignment</button>
+                            <button class="btn btn-outline-primary" id="startMeetingBtn"><i class="fas fa-video me-1"></i> Start Meeting</button>
+                            <button class="btn btn-outline-primary" id="uploadFileBtn"><i class="fas fa-upload me-1"></i> Upload File</button>
+                            <button class="btn btn-outline-primary" id="createGroupBtn"><i class="fas fa-users me-1"></i> Create Group</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Main Content -->
+                <div class="col-lg-9">
+                    <!-- Dashboard Section -->
+                    <div class="d-flex justify-content-between align-items-center mb-4" id="dashboard">
+                        <div>
+                            <h2 class="fw-bold">English Literature - Dashboard</h2>
+                            <p class="text-muted">Welcome back, John! You have 3 pending assignments.</p>
+                        </div>
+                        <button class="btn btn-primary pulse" id="newAssignmentBtnMain"><i class="fas fa-plus me-1"></i> New Assignment</button>
+                    </div>
+                    
+                    <!-- Stats Cards - 2 per row on large screens -->
+                    <div class="row stats-row mb-4">
+                        <div class="col-md-6 mb-3">
+                            <div class="stats-card assignments animate-fadeIn">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <h5 class="card-title"><i class="fas fa-tasks me-2"></i>Assignments</h5>
+                                        <h3 class="fw-bold">3</h3>
+                                        <p class="card-text text-muted">Pending</p>
+                                    </div>
+                                    <div class="text-light-brown display-6">
+                                        <i class="fas fa-clipboard-list"></i>
+                                    </div>
+                                </div>
+                                <div class="mt-3">
+                                    <small class="text-muted">2 due this week</small>
+                                    <i class="fas fa-arrow-right float-end text-light-brown mt-1"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="stats-card discussions animate-fadeIn">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <h5 class="card-title"><i class="fas fa-comments me-2"></i>Discussions</h5>
+                                        <h3 class="fw-bold">5</h3>
+                                        <p class="card-text text-muted">Active</p>
+                                    </div>
+                                    <div class="text-medium-brown display-6">
+                                        <i class="fas fa-comment-dots"></i>
+                                    </div>
+                                </div>
+                                <div class="mt-3">
+                                    <small class="text-muted">12 new messages</small>
+                                    <i class="fas fa-arrow-right float-end text-medium-brown mt-1"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="stats-card grades animate-fadeIn">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <h5 class="card-title"><i class="fas fa-chart-line me-2"></i>Grades</h5>
+                                        <h3 class="fw-bold">87%</h3>
+                                        <p class="card-text text-muted">Average</p>
+                                    </div>
+                                    <div class="text-accent-brown display-6">
+                                        <i class="fas fa-chart-bar"></i>
+                                    </div>
+                                </div>
+                                <div class="mt-3">
+                                    <div class="progress grade-progress mb-1">
+                                        <div class="progress-bar" role="progressbar" style="width: 87%"></div>
+                                    </div>
+                                    <small class="text-muted">Current average</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="stats-card events animate-fadeIn">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <h5 class="card-title"><i class="fas fa-calendar me-2"></i>Upcoming</h5>
+                                        <h3 class="fw-bold">2</h3>
+                                        <p class="card-text text-muted">Events</p>
+                                    </div>
+                                    <div class="text-dark-brown display-6">
+                                        <i class="fas fa-calendar-check"></i>
+                                    </div>
+                                </div>
+                                <div class="mt-3">
+                                    <small class="text-muted">Next: Math Quiz</small>
+                                    <i class="fas fa-arrow-right float-end text-dark-brown mt-1"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Assignments & To-do Section -->
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <!-- Recent Assignments Section -->
+                            <div class="card mb-8" id="recent-assignments">
+                                <div class="card-header d-flex justify-content-between align-items-center">
+                                    <h5 class="mb-0 fw-bold"><i class="fas fa-tasks me-2"></i>Recent Assignments</h5>
+                                    <a href="#recent-assignments" class="btn btn-sm btn-outline-primary">View All <i class="fas fa-arrow-right ms-1"></i></a>
+                                </div>
+                                <div class="card-body">
+                                    <div class="assignment-item">
+                                        <div class="row align-items-center">
+                                            <div class="col-md-6">
+                                                <h6 class="fw-bold">Algebra Problem Set #5</h6>
+                                                <p class="text-muted mb-0"><i class="fas fa-book me-1"></i>Chapter 3: Quadratic Equations</p>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <span class="assignment-due"><i class="fas fa-clock me-1"></i>Due: Oct 16</span>
+                                            </div>
+                                            <div class="col-md-3 text-end">
+                                                <button class="btn btn-success btn-sm-custom me-1"><i class="fas fa-upload me-1"></i>Submit</button>
+                                                <button class="btn btn-primary btn-sm-custom"><i class="fas fa-eye me-1"></i>View</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="assignment-item">
+                                        <div class="row align-items-center">
+                                            <div class="col-md-6">
+                                                <h6 class="fw-bold">Geometry Proofs</h6>
+                                                <p class="text-muted mb-0"><i class="fas fa-shapes me-1"></i>Triangle congruence theorems</p>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <span class="assignment-due"><i class="fas fa-clock me-1"></i>Due: Oct 20</span>
+                                            </div>
+                                            <div class="col-md-3 text-end">
+                                                <button class="btn btn-success btn-sm-custom me-1"><i class="fas fa-upload me-1"></i>Submit</button>
+                                                <button class="btn btn-primary btn-sm-custom"><i class="fas fa-eye me-1"></i>View</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="assignment-item">
+                                        <div class="row align-items-center">
+                                            <div class="col-md-6">
+                                                <h6 class="fw-bold">Calculus Limits</h6>
+                                                <p class="text-muted mb-0"><i class="fas fa-infinity me-1"></i>Understanding limits and continuity</p>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <span class="assignment-due"><i class="fas fa-clock me-1"></i>Due: Oct 25</span>
+                                            </div>
+                                            <div class="col-md-3 text-end">
+                                                <button class="btn btn-success btn-sm-custom me-1"><i class="fas fa-upload me-1"></i>Submit</button>
+                                                <button class="btn btn-primary btn-sm-custom"><i class="fas fa-eye me-1"></i>View</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- File Sharing & Video Meeting Section -->
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="card mb-4 h-100" id="shared-files">
+                                        <div class="card-header d-flex justify-content-between align-items-center">
+                                            <h5 class="mb-0 fw-bold"><i class="fas fa-file me-2"></i>Shared Files</h5>
+                                            <a href="#shared-files" class="btn btn-sm btn-outline-primary">Upload New</a>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row">
+                                                <div class="col-6 mb-3">
+                                                    <div class="file-item">
+                                                        <div class="file-icon">
+                                                            <i class="fas fa-file-pdf"></i>
+                                                        </div>
+                                                        <div class="file-name fw-bold">Lecture_Notes.pdf</div>
+                                                        <div class="file-size text-muted">2.4 MB</div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-6 mb-3">
+                                                    <div class="file-item">
+                                                        <div class="file-icon">
+                                                            <i class="fas fa-file-word"></i>
+                                                        </div>
+                                                        <div class="file-name fw-bold">Assignment.docx</div>
+                                                        <div class="file-size text-muted">1.1 MB</div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-6 mb-3">
+                                                    <div class="file-item">
+                                                        <div class="file-icon">
+                                                            <i class="fas fa-file-image"></i>
+                                                        </div>
+                                                        <div class="file-name fw-bold">Diagram.png</div>
+                                                        <div class="file-size text-muted">850 KB</div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-6 mb-3">
+                                                    <div class="file-item">
+                                                        <div class="file-icon">
+                                                            <i class="fas fa-file-excel"></i>
+                                                        </div>
+                                                        <div class="file-name fw-bold">Grades.xlsx</div>
+                                                        <div class="file-size text-muted">520 KB</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card mb-4 h-100" id="class-meeting">
+                                        <div class="card-header">
+                                            <h5 class="mb-0 fw-bold"><i class="fas fa-video me-2"></i>Class Meeting</h5>
+                                        </div>
+                                        <div class="card-body p-0">
+                                            <div class="video-container h-100">
+                                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                                    <h5 class="mb-0">Mathematics 101 - Live Session</h5>
+                                                    <div>
+                                                        <i class="fas fa-users me-1"></i> 24 participants
+                                                    </div>
+                                                </div>
+                                                <div class="video-placeholder">
+                                                    <div class="text-center">
+                                                        <i class="fas fa-video fa-3x text-light-brown mb-3"></i>
+                                                        <p class="mb-0">Meeting in progress</p>
+                                                        <small>Click join to enter the meeting</small>
+                                                    </div>
+                                                </div>
+                                                <div class="d-flex justify-content-center mt-3 gap-2 flex-wrap">
+                                                    <button class="btn btn-control" style="background: linear-gradient(135deg, var(--light-brown), var(--accent-brown));"><i class="fas fa-microphone me-1"></i> Mute</button>
+                                                    <button class="btn btn-control" style="background: linear-gradient(135deg, #8b7355, var(--accent-brown));"><i class="fas fa-video-slash me-1"></i> Start Video</button>
+                                                    <button class="btn btn-control" style="background: linear-gradient(135deg, var(--medium-brown), #4a3a28);"><i class="fas fa-comments me-1"></i> Chat</button>
+                                                    <button class="btn btn-control" style="background: linear-gradient(135deg, #8b7355, #2a1e14);"><i class="fas fa-phone me-1"></i> Leave</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Discussion Forum Section -->
+                            <div class="card" id="discussion-forum">
+                                <div class="card-header d-flex justify-content-between align-items-center">
+                                    <h5 class="mb-0 fw-bold"><i class="fas fa-comments me-2"></i>Recent Discussions</h5>
+                                    <a href="#discussion-forum" class="btn btn-sm btn-outline-primary">New Post <i class="fas fa-plus ms-1"></i></a>
+                                </div>
+                                <div class="card-body">
+                                    <div class="forum-post">
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <div class="d-flex align-items-center">
+                                                <div class="author-avatar me-3">MJ</div>
+                                                <div>
+                                                    <div class="fw-bold">Prof. Johnson</div>
+                                                    <small class="text-muted"><i class="fas fa-clock me-1"></i>2 hours ago</small>
+                                                </div>
+                                            </div>
+                                            <div class="text-light-brown">
+                                                <i class="fas fa-star"></i> Pinned
+                                            </div>
+                                        </div>
+                                        <p class="mb-2">Hello class, I've posted the solutions to last week's problem set. Please review them before our next class. Let me know if you have any questions!</p>
+                                        <div class="d-flex gap-3 text-muted">
+                                            <span class="post-action"><i class="far fa-thumbs-up me-1"></i>Like (12)</span>
+                                            <span class="post-action"><i class="far fa-comment me-1"></i>Reply (5)</span>
+                                            <span class="post-action"><i class="far fa-share-square me-1"></i>Share</span>
+                                        </div>
+                                    </div>
+                                    <div class="forum-post">
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <div class="d-flex align-items-center">
+                                                <div class="author-avatar me-3">SD</div>
+                                                <div>
+                                                    <div class="fw-bold">Sarah Davis</div>
+                                                    <small class="text-muted"><i class="fas fa-clock me-1"></i>5 hours ago</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <p class="mb-2">Can someone help me with problem #7 from the assignment? I'm having trouble understanding how to apply the quadratic formula in this context.</p>
+                                        <div class="d-flex gap-3 text-muted">
+                                            <span class="post-action"><i class="far fa-thumbs-up me-1"></i>Like (8)</span>
+                                            <span class="post-action"><i class="far fa-comment me-1"></i>Reply (3)</span>
+                                            <span class="post-action"><i class="far fa-share-square me-1"></i>Share</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-lg-12">
+                            <!-- To-do List Section -->
+                            <div class="card mb-4" id="todo-list">
+                                <div class="card-header d-flex justify-content-between align-items-center">
+                                    <h5 class="mb-0 fw-bold"><i class="fas fa-list-check me-2"></i>To-Do List</h5>
+                                    <a href="#todo-list" class="btn btn-sm btn-outline-primary">Add</a>
+                                </div>
+                                <div class="card-body">
+                                    <div class="todo-list">
+                                        <div class="todo-item">
+                                            <div class="todo-check checked"><i class="fas fa-check"></i></div>
+                                            <div>
+                                                <div class="fw-medium">Complete Math Assignment</div>
+                                                <small class="text-muted">Due tomorrow</small>
+                                            </div>
+                                        </div>
+                                        <div class="todo-item">
+                                            <div class="todo-check"></div>
+                                            <div>
+                                                <div class="fw-medium">Read Chapter 4</div>
+                                                <small class="text-muted">Science class</small>
+                                            </div>
+                                        </div>
+                                        <div class="todo-item">
+                                            <div class="todo-check"></div>
+                                            <div>
+                                                <div class="fw-medium">Prepare for History Quiz</div>
+                                                <small class="text-muted">Next Monday</small>
+                                            </div>
+                                        </div>
+                                        <div class="todo-item">
+                                            <div class="todo-check checked"><i class="fas fa-check"></i></div>
+                                            <div>
+                                                <div class="fw-medium">Submit English Essay</div>
+                                                <small class="text-muted">Completed</small>
+                                            </div>
+                                        </div>
+                                        <div class="todo-item">
+                                            <div class="todo-check"></div>
+                                            <div>
+                                                <div class="fw-medium">Group Project Meeting</div>
+                                                <small class="text-muted">Friday 3 PM</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Grade Distribution Section -->
+                            <div class="card" id="grade-distribution">
+                                <div class="card-header">
+                                    <h5 class="mb-0 fw-bold"><i class="fas fa-chart-pie me-2"></i>Grade Distribution</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="grade-distribution">
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <span>A (90-100%)</span>
+                                            <span class="fw-bold">25%</span>
+                                        </div>
+                                        <div class="grade-bar">
+                                            <div class="grade-fill" style="width: 25%">25%</div>
+                                        </div>
+                                        
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <span>B (80-89%)</span>
+                                            <span class="fw-bold">40%</span>
+                                        </div>
+                                        <div class="grade-bar">
+                                            <div class="grade-fill" style="width: 40%">40%</div>
+                                        </div>
+                                        
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <span>C (70-79%)</span>
+                                            <span class="fw-bold">20%</span>
+                                        </div>
+                                        <div class="grade-bar">
+                                            <div class="grade-fill" style="width: 20%">20%</div>
+                                        </div>
+                                        
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <span>D (60-69%)</span>
+                                            <span class="fw-bold">10%</span>
+                                        </div>
+                                        <div class="grade-bar">
+                                            <div class="grade-fill" style="width: 10%">10%</div>
+                                        </div>
+                                        
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <span>F (Below 60%)</span>
+                                            <span class="fw-bold">5%</span>
+                                        </div>
+                                        <div class="grade-bar">
+                                            <div class="grade-fill" style="width: 5%">5%</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Calendar Section -->
+                    <div class="calendar-bottom" id="calendar-section">
+                        <div class="calendar-header">
+                            <h5 class="mb-0">October 2023</h5>
+                            <div>
+                                <button class="btn btn-sm btn-outline-primary" id="prevMonth"><i class="fas fa-chevron-left"></i></button>
+                                <button class="btn btn-sm btn-outline-primary" id="nextMonth"><i class="fas fa-chevron-right"></i></button>
+                            </div>
+                        </div>
+                        <div class="calendar-grid">
+                            <div class="calendar-day header">Sun</div>
+                            <div class="calendar-day header">Mon</div>
+                            <div class="calendar-day header">Tue</div>
+                            <div class="calendar-day header">Wed</div>
+                            <div class="calendar-day header">Thu</div>
+                            <div class="calendar-day header">Fri</div>
+                            <div class="calendar-day header">Sat</div>
+                            
+                            <!-- Calendar days would be generated dynamically in a real app -->
+                            <div class="calendar-day">1</div>
+                            <div class="calendar-day">2</div>
+                            <div class="calendar-day">3</div>
+                            <div class="calendar-day">4</div>
+                            <div class="calendar-day">5</div>
+                            <div class="calendar-day">6</div>
+                            <div class="calendar-day">7</div>
+                            <div class="calendar-day">8</div>
+                            <div class="calendar-day">9</div>
+                            <div class="calendar-day">10</div>
+                            <div class="calendar-day">11</div>
+                            <div class="calendar-day">12</div>
+                            <div class="calendar-day">13</div>
+                            <div class="calendar-day event">14</div>
+                            <div class="calendar-day active">15</div>
+                            <div class="calendar-day">16</div>
+                            <div class="calendar-day">17</div>
+                            <div class="calendar-day event">18</div>
+                            <div class="calendar-day">19</div>
+                            <div class="calendar-day">20</div>
+                            <div class="calendar-day">21</div>
+                            <div class="calendar-day event">22</div>
+                            <div class="calendar-day">23</div>
+                            <div class="calendar-day">24</div>
+                            <div class="calendar-day">25</div>
+                            <div class="calendar-day">26</div>
+                            <div class="calendar-day">27</div>
+                            <div class="calendar-day">28</div>
+                            <div class="calendar-day">29</div>
+                            <div class="calendar-day">30</div>
+                            <div class="calendar-day">31</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <h5 class="footer-heading">EduSphere</h5>
+                    <p class="text-muted">An interactive classroom management system designed to enhance the learning experience for students and teachers.</p>
+                    <div class="d-flex gap-3 mt-4">
+                        <a href="#" class="text-muted"><i class="fab fa-facebook fa-lg"></i></a>
+                        <a href="#" class="text-muted"><i class="fab fa-twitter fa-lg"></i></a>
+                        <a href="#" class="text-muted"><i class="fab fa-instagram fa-lg"></i></a>
+                        <a href="#" class="text-muted"><i class="fab fa-linkedin fa-lg"></i></a>
+                    </div>
+                </div>
+                <div class="col-md-2 mb-4">
+                    <h5 class="footer-heading">Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="#dashboard" class="text-muted text-decoration-none">Home</a></li>
+                        <li class="mb-2"><a href="#my-classes" class="text-muted text-decoration-none">Classes</a></li>
+                        <li class="mb-2"><a href="#recent-assignments" class="text-muted text-decoration-none">Assignments</a></li>
+                        <li class="mb-2"><a href="#grade-distribution" class="text-muted text-decoration-none">Grades</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <h5 class="footer-heading">Support</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="#" class="text-muted text-decoration-none">Help Center</a></li>
+                        <li class="mb-2"><a href="#" class="text-muted text-decoration-none">Contact Us</a></li>
+                        <li class="mb-2"><a href="#" class="text-muted text-decoration-none">Privacy Policy</a></li>
+                        <li class="mb-2"><a href="#" class="text-muted text-decoration-none">Terms of Service</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <h5 class="footer-heading">Newsletter</h5>
+                    <p class="text-muted">Subscribe to get updates on new features.</p>
+                    <div class="input-group mb-3">
+                        <input type="email" class="form-control" placeholder="Your email" style="background: var(--medium-brown); border: 1px solid var(--light-brown); color: var(--text-color);">
+                        <button class="btn" type="button" style="background: var(--light-brown); color: var(--text-color);">Subscribe</button>
+                    </div>
+                </div>
+            </div>
+            <hr class="my-4" style="border-color: var(--light-brown);">
+            <div class="text-center text-muted">
+                © 2023 EduSphere. All rights reserved. | Designed with <i class="fas fa-heart text-light-brown"></i> for Education
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // JavaScript for interactive elements
+        document.addEventListener('DOMContentLoaded', function() {
+            // Class selection
+            const classItems = document.querySelectorAll('.class-item');
+            classItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    classItems.forEach(i => i.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Update main content header with selected class
+                    const className = this.querySelector('.fw-bold').textContent;
+                    document.querySelector('h2').textContent = `${className} - Dashboard`;
+                });
+            });
+            
+            // Assignment submission
+            const submitButtons = document.querySelectorAll('.btn-success');
+            submitButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const assignmentName = this.closest('.assignment-item').querySelector('h6').textContent;
+                    alert(`Submit your work for: ${assignmentName}`);
+                });
+            });
+            
+            // Video meeting controls
+            const muteBtn = document.querySelectorAll('.btn-control')[0];
+            const videoBtn = document.querySelectorAll('.btn-control')[1];
+            
+            muteBtn.addEventListener('click', function() {
+                const icon = this.querySelector('i');
+                if (icon.classList.contains('fa-microphone')) {
+                    icon.classList.remove('fa-microphone');
+                    icon.classList.add('fa-microphone-slash');
+                    this.innerHTML = '<i class="fas fa-microphone-slash me-1"></i> Unmute';
+                } else {
+                    icon.classList.remove('fa-microphone-slash');
+                    icon.classList.add('fa-microphone');
+                    this.innerHTML = '<i class="fas fa-microphone me-1"></i> Mute';
+                }
+            });
+            
+            videoBtn.addEventListener('click', function() {
+                const icon = this.querySelector('i');
+                if (icon.classList.contains('fa-video')) {
+                    icon.classList.remove('fa-video');
+                    icon.classList.add('fa-video-slash');
+                    this.innerHTML = '<i class="fas fa-video-slash me-1"></i> Start Video';
+                } else {
+                    icon.classList.remove('fa-video-slash');
+                    icon.classList.add('fa-video');
+                    this.innerHTML = '<i class="fas fa-video me-1"></i> Stop Video';
+                }
+            });
+            
+            // Discussion forum interactions
+            const likeButtons = document.querySelectorAll('.post-action .fa-thumbs-up');
+            likeButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    if (this.classList.contains('far')) {
+                        this.classList.remove('far');
+                        this.classList.add('fas');
+                        this.style.color = 'var(--light-brown)';
+                    } else {
+                        this.classList.remove('fas');
+                        this.classList.add('far');
+                        this.style.color = '';
+                    }
+                });
+            });
+            
+            // To-do list interactions
+            const todoChecks = document.querySelectorAll('.todo-check');
+            todoChecks.forEach(check => {
+                check.addEventListener('click', function() {
+                    this.classList.toggle('checked');
+                    if (this.classList.contains('checked')) {
+                        this.innerHTML = '<i class="fas fa-check"></i>';
+                    } else {
+                        this.innerHTML = '';
+                    }
+                });
+            });
+            
+            // ===== NEW: SMOOTH SCROLLING FOR NAVBAR LINKS =====
+            
+            // Handle navbar link clicks
+            const navLinks = document.querySelectorAll('.navbar-nav .nav-link:not(.dropdown-toggle)');
+            
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Remove active class from all nav links
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    
+                    // Add active class to clicked link
+                    this.classList.add('active');
+                    
+                    // Get target section ID
+                    const targetId = this.getAttribute('href').substring(1);
+                    
+                    // Find target element
+                    const targetElement = document.getElementById(targetId);
+                    
+                    if (targetElement) {
+                        // Smooth scroll to target
+                        window.scrollTo({
+                            top: targetElement.offsetTop - 80, // Adjust for navbar height
+                            behavior: 'smooth'
+                        });
+                        
+                        // Update browser URL without reloading
+                        history.pushState(null, null, `#${targetId}`);
+                    }
+                });
+            });
+            
+            // Handle dropdown menu items
+            const dropdownItems = document.querySelectorAll('.dropdown-item[href^="#"]');
+            dropdownItems.forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href').substring(1);
+                    
+                    // For demonstration, show alert for dropdown items
+                    const itemName = this.textContent.trim();
+                    alert(`${itemName} feature is under development!`);
+                    
+                    // In a real application, you would navigate to the actual page
+                });
+            });
+            
+            // ===== NEW: HIGHLIGHT ACTIVE NAV LINK ON SCROLL =====
+            
+            // Function to update active nav link based on scroll position
+            function updateActiveNavLink() {
+                let currentSection = '';
+                const sections = document.querySelectorAll('[id]');
+                const scrollPosition = window.scrollY + 100; // Add offset
+                
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    const sectionHeight = section.clientHeight;
+                    
+                    if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionHeight) {
+                        currentSection = section.getAttribute('id');
+                    }
+                });
+                
+                // Update active nav link
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href') === `#${currentSection}`) {
+                        link.classList.add('active');
+                    }
+                });
+            }
+            
+            // Update active nav link on scroll
+            window.addEventListener('scroll', updateActiveNavLink);
+            
+            // Set active nav link on page load based on URL hash
+            window.addEventListener('load', function() {
+                const hash = window.location.hash;
+                if (hash) {
+                    const targetElement = document.getElementById(hash.substring(1));
+                    if (targetElement) {
+                        // Scroll to section
+                        setTimeout(() => {
+                            window.scrollTo({
+                                top: targetElement.offsetTop - 80,
+                                behavior: 'smooth'
+                            });
+                        }, 100);
+                        
+                        // Update active nav link
+                        navLinks.forEach(link => {
+                            link.classList.remove('active');
+                            if (link.getAttribute('href') === hash) {
+                                link.classList.add('active');
+                            }
+                        });
+                    }
+                }
+            });
+            
+            // ===== NEW: HANDLE "VIEW ALL" AND OTHER INTERNAL LINKS =====
+            
+            // Handle internal links in the page
+            const internalLinks = document.querySelectorAll('a[href^="#"]:not(.nav-link):not(.dropdown-item)');
+            internalLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href').substring(1);
+                    const targetElement = document.getElementById(targetId);
+                    
+                    if (targetElement) {
+                        window.scrollTo({
+                            top: targetElement.offsetTop - 80,
+                            behavior: 'smooth'
+                        });
+                        
+                        // Update URL
+                        history.pushState(null, null, `#${targetId}`);
+                        
+                        // Update active nav link if it's a main section
+                        navLinks.forEach(navLink => {
+                            navLink.classList.remove('active');
+                            if (navLink.getAttribute('href') === `#${targetId}`) {
+                                navLink.classList.add('active');
+                            }
+                        });
+                    }
+                });
+            });
+            
+            // Handle calendar navigation buttons
+            document.getElementById('prevMonth').addEventListener('click', function() {
+                alert('Previous month - Calendar navigation would be implemented here.');
+            });
+            
+            document.getElementById('nextMonth').addEventListener('click', function() {
+                alert('Next month - Calendar navigation would be implemented here.');
+            });
+            
+            // Handle quick action buttons
+            document.getElementById('newAssignmentBtn').addEventListener('click', function() {
+                alert('New Assignment feature would open here.');
+            });
+            
+            document.getElementById('startMeetingBtn').addEventListener('click', function() {
+                alert('Start Meeting feature would open here.');
+            });
+            
+            document.getElementById('uploadFileBtn').addEventListener('click', function() {
+                alert('Upload File feature would open here.');
+            });
+            
+            document.getElementById('createGroupBtn').addEventListener('click', function() {
+                alert('Create Group feature would open here.');
+            });
+            
+            document.getElementById('newAssignmentBtnMain').addEventListener('click', function() {
+                alert('New Assignment feature would open here.');
+            });
+        });
+    </script>
+</body></html>
